@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: Yanki Wallet API
+  description: API para gestión de monederos digitales Yanki
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Development server
+
+paths:
+  /yanki/wallets:
+    post:
+      tags:
+        - Yanki Wallet
+      summary: Crear un nuevo monedero Yanki
+      operationId: createWallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWalletRequest'
+      responses:
+        '201':
+          description: Monedero creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletResponse'
+        '400':
+          description: Datos de entrada inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflicto - El monedero ya existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateWalletRequest:
+      type: object
+      required:
+        - documentNumber
+        - documentType
+        - imei
+        - phoneNumber
+        - email
+      properties:
+        documentNumber:
+          type: string
+          description: Número de documento del usuario
+          example: "12345678"
+        documentType:
+          type: string
+          description: Tipo de documento
+          enum:
+            - DNI
+            - RUC
+            - FOREIGNERS_CARD
+            - PASSPORT
+          example: "DNI"
+        imei:
+          type: string
+          description: IMEI del dispositivo móvil
+          example: "123456789012345"
+        phoneNumber:
+          type: string
+          description: Número de teléfono móvil
+          example: "987654321"
+        email:
+          type: string
+          format: email
+          description: Correo electrónico del usuario
+          example: "usuario@example.com"
+
+    WalletResponse:
+      type: object
+      required:
+        - id
+        - documentType
+        - documentNumber
+        - phoneNumber
+        - imei
+        - email
+        - balance
+        - active
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: Identificador único del monedero
+          example: "507f1f77bcf86cd799439011"
+        documentType:
+          type: string
+          description: Tipo de documento
+          enum:
+            - DNI
+            - RUC
+            - FOREIGNERS_CARD
+            - PASSPORT
+          example: "DNI"
+        documentNumber:
+          type: string
+          description: Número de documento
+          example: "12345678"
+        phoneNumber:
+          type: string
+          description: Número de teléfono
+          example: "987654321"
+        imei:
+          type: string
+          description: IMEI del dispositivo
+          example: "123456789012345"
+        email:
+          type: string
+          description: Correo electrónico
+          example: "usuario@example.com"
+        balance:
+          type: number
+          format: double
+          description: Saldo disponible
+          example: 0.00
+        active:
+          type: boolean
+          description: Estado del monedero
+          example: true
+        debitAccountId:
+          type: string
+          description: ID de cuenta de débito asociada
+          example: null
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha de creación
+          example: "2025-01-03T10:30:00"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Fecha de última actualización
+          example: "2025-01-03T10:30:00"
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp del error
+        status:
+          type: integer
+          description: Código de estado HTTP
+        error:
+          type: string
+          description: Tipo de error
+        message:
+          type: string
+          description: Mensaje descriptivo del error
+        path:
+          type: string
+          description: Ruta donde ocurrió el error
